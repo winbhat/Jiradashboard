@@ -1,0 +1,7 @@
+# Local secrets; never commit.
+.env
+# Local virtual environment.
+.venv/
+# Python-generated cache/bytecode.
+__pycache__/
+*.pyc

@@ -1,0 +1,4 @@
+# Web framework, HTTP routing, WSGI interface and Jinja template rendering.
+Flask>=3.1,<4
+# Read local .env settings without embedding credentials in Python files.
+python-dotenv>=1.0,<2
