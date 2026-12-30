@@ -1,0 +1,36 @@
+{# BASE TEMPLATE: Common document structure, navigation and footer for all pages.
+   Child templates extend this file and replace the named title/content blocks.
+   These Jinja comments are for developers and are not included in the returned HTML. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {# Allow the responsive CSS breakpoints to work at the actual width of a mobile device. #}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# Default browser tab title; child templates may override the title block. #}
+  <title>{% block title %}Request Management{% endblock %}</title>
+  {# url_for resolves the static asset URL rather than hardcoding /static/theme.css. #}
+  <link rel="stylesheet" href="{{ url_for('static',filename='theme.css') }}">
+</head>
+<body>
+  {# Shared navigation; use an ordinary anchor link to trigger a new Flask GET request. #}
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="{{ url_for('dashboard') }}">Request Management<span>Internal services</span></a>
+      <nav aria-label="Main navigation">
+        {# Each pair is (view query-string value, display label). The current route marks its active tab
+           with aria-current for both CSS styling and assistive technologies. #}
+        {% for val,label in [('all','Overview'),('mine','My requests'),('project','Project requests'),('bau','BAU requests')] %}
+        <a href="{{ url_for('dashboard',view=val) }}" {% if view|default('') == val %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+  {# Visual reminder that the data source is synthetic. mode is a shared Jinja global from app.py. #}
+  {% if mode == 'demo' %}<div class="demo-strip">Demo mode · Synthetic Jira tickets · No live connection</div>{% endif %}
+  {# Child page content appears at this point; the rest of the layout stays shared. #}
+  {% block content %}{% endblock %}
+  {# Shared footer displayed on every template, including error pages. #}
+  <footer><div class="shell"><span>Internal Request Management</span><small>Business requests · Project delivery · BAU</small></div></footer>
+</body>
+</html>

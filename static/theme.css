@@ -1,0 +1,704 @@
+/* Black-and-gold dashboard theme. Local styling and semantic colour assignments. */
+/* Design tokens: central palette, border, surface and system-font values used throughout all templates. */
+:root {
+    --gold:#8F7237;
+    --muted-gold:#A48E4C;
+    --purple:#392E47;
+    --grey:#7A7A7A;
+    --charcoal:#212121;
+    --black:#0D0D0D;
+    --header:#F7F7F7;
+    --filter:#F1F1F1;
+    --white:#FFFFFF;
+    --muted:#6B6B6B;
+    --line:#dedede;
+    --font:"Segoe UI",Arial,sans-serif
+}
+
+/* Global box sizing includes padding and borders in element widths. */
+* {
+    box-sizing:border-box
+}
+
+/* Full-height flex layout with a flexible main region and shared page footer. */
+body {
+    margin:0;
+    font:16px/1.5 var(--font);
+    color:var(--black);
+    background:white;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column
+}
+
+/* Link colours and hover affordance. */
+a {
+    color:var(--gold);
+    text-decoration:none
+}
+
+a:hover {
+    text-decoration:underline
+}
+
+/* Visible keyboard focus outline for links and form controls. */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible {
+    outline:3px solid var(--purple);
+    outline-offset:3px
+}
+
+/* Reset default margins; heading rules below establish a consistent hierarchy. */
+h1,h2,h3,p {
+    margin:0
+}
+
+h1,h2,h3 {
+    font-weight:400;
+    line-height:1.2
+}
+
+h1 {
+    font-size:40px;
+    margin:12px 0
+}
+
+h2 {
+    font-size:30px;
+    margin:0 0 20px
+}
+
+h3 {
+    font-size:22px;
+    margin-bottom:20px
+}
+
+/* Centre content, cap width for wide monitors and keep viewport gutters. */
+.shell {
+    width:min(1320px,calc(100% - 64px));
+    margin:auto
+}
+
+/* Shared navigation styling, without any third-party branding. */
+.site-header {
+    background:var(--header)
+}
+
+.header-layout {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:24px;
+    padding:22px 0;
+    border-bottom:1px solid var(--gold)
+}
+
+.brand {
+    font-size:24px;
+    line-height:1.2;
+    color:var(--black);
+    letter-spacing:-.7px
+}
+
+.brand span {
+    display:block;
+    font-size:12px;
+    letter-spacing:1px;
+    color:var(--muted);
+    margin-top:5px
+}
+
+nav {
+    display:flex;
+    gap:30px;
+    flex-wrap:wrap
+}
+
+nav a {
+    font-size:13px;
+    text-transform:uppercase;
+    color:var(--black);
+    letter-spacing:.35px;
+    padding:10px 0
+}
+
+nav a[aria-current] {
+    color:var(--gold);
+    border-bottom:2px solid var(--gold)
+}
+
+/* Persistent demo-mode notice distinguishes fictional from live data. */
+.demo-strip {
+    background:#eee9dc;
+    color:#564420;
+    padding:7px 32px;
+    text-align:center;
+    font-size:12px
+}
+
+/* Original dark gradient and gold accent for the page heading. */
+.hero {
+    background:linear-gradient(112deg,#212121 0%,#30291d 72%,#5d4c2b 100%);
+    color:white;
+    padding:28px 0 34px;
+    border-bottom:4px solid var(--muted-gold)
+}
+
+.hero p {
+    color:#e5e0d5
+}
+
+.hero a {
+    color:white
+}
+
+.breadcrumb {
+    font-size:13px
+}
+
+/* Vertical dashboard spacing; flex takes unused viewport space. */
+.main {
+    padding:34px 0 48px;
+    flex:1
+}
+
+.heading-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:16px
+}
+
+.heading-row h2 {
+    margin-bottom:0
+}
+
+.muted {
+    color:var(--muted)
+}
+
+.small {
+    font-size:13px
+}
+
+/* Four equal tiles on wide screens; responsive breakpoints reduce columns. */
+.kpis {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:24px
+}
+
+/* Clickable metric tile, with readable white text and consistent sizing. */
+.kpi {
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    min-height:120px;
+    padding:20px 24px;
+    color:white;
+    gap:12px
+}
+
+.kpi strong {
+    font-size:38px;
+    line-height:1.1;
+    font-weight:400
+}
+
+.kpi:hover {
+    filter:brightness(.93);
+    text-decoration:none
+}
+
+/* Reusable semantic colour classes used by KPI tiles and stacked bars. */
+.gold {
+    background:var(--gold)
+}
+
+.purple {
+    background:var(--purple)
+}
+
+.grey {
+    background:var(--grey)
+}
+
+.charcoal {
+    background:var(--charcoal)
+}
+
+/* Two equal panels on desktop, collapsed on small viewports. */
+.chart-grid,.detail-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-bottom:32px
+}
+
+/* Shared white panel component with border and spacing. */
+.panel {
+    border:1px solid var(--line);
+    background:white;
+    padding:25px;
+    margin-bottom:20px
+}
+
+.chart-grid .panel,.detail-grid .panel {
+    margin-bottom:0
+}
+
+/* Lay out donut chart and corresponding visible legend side by side. */
+.status-chart {
+    display:flex;
+    align-items:center;
+    gap:26px;
+    min-height:185px
+}
+
+/* CSS-only status distribution; the actual background gradient is provided by the Jinja template. */
+.donut {
+    width:154px;
+    height:154px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    flex-shrink:0
+}
+
+/* White centre masks the middle of the gradient to produce a donut. */
+.donut-inner {
+    background:white;
+    border-radius:50%;
+    width:112px;
+    height:112px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column
+}
+
+.donut-inner strong {
+    font-size:31px;
+    font-weight:400
+}
+
+.donut-inner small {
+    font-size:12px;
+    color:var(--muted)
+}
+
+/* Status legend retains actual values and links for filtering. */
+.legend {
+    flex:1;
+    display:grid;
+    gap:8px
+}
+
+.legend-row {
+    display:grid;
+    grid-template-columns:12px 1fr auto;
+    gap:9px;
+    align-items:center;
+    color:var(--black);
+    font-size:14px
+}
+
+.swatch {
+    display:inline-block;
+    width:11px;
+    height:11px;
+    flex:none
+}
+
+/* Department bar group with one row per department. */
+.dept-chart {
+    display:grid;
+    gap:12px
+}
+
+.dept-row {
+    display:grid;
+    grid-template-columns:minmax(85px,110px) 1fr 23px;
+    gap:12px;
+    align-items:center;
+    color:var(--black);
+    font-size:14px
+}
+
+/* Bar container. Inline widths generated from safe computed percentages form stacked segments. */
+.track {
+    height:20px;
+    background:#F1F1F1;
+    display:flex;
+    overflow:hidden
+}
+
+.track i {
+    display:block;
+    height:100%
+}
+
+/* Legend mapping the two colour classes to project-linked and BAU. */
+.chart-key {
+    display:flex;
+    gap:18px;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:20px
+}
+
+/* Search controls in a six-column layout; CSS breakpoints make it responsive. */
+.filters {
+    display:grid;
+    grid-template-columns:2fr repeat(4,1fr) auto;
+    gap:12px;
+    align-items:end;
+    background:var(--filter);
+    padding:20px;
+    margin-bottom:12px
+}
+
+/* Labels and inputs arranged vertically so their purpose remains clear. */
+.filters label {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    font-size:13px;
+    color:var(--charcoal);
+    font-weight:600
+}
+
+.filters input,.filters select {
+    min-width:0;
+    width:100%;
+    height:43px;
+    background:white;
+    border:1px solid #7B7B7B;
+    padding:10px;
+    font:inherit;
+    font-weight:400;
+    color:var(--black);
+    border-radius:0
+}
+
+.filter-actions {
+    display:flex;
+    gap:8px
+}
+
+/* Reusable primary button styling, including mailto anchors. */
+.button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    min-height:43px;
+    background:var(--gold);
+    border:1px solid var(--gold);
+    padding:10px 17px;
+    color:white;
+    text-transform:uppercase;
+    font:inherit;
+    font-size:12px;
+    letter-spacing:.3px;
+    white-space:nowrap;
+    cursor:pointer
+}
+
+.button:hover {
+    background:var(--charcoal);
+    border-color:var(--charcoal);
+    color:white;
+    text-decoration:none
+}
+
+/* Secondary button with transparent background. */
+.outline {
+    background:transparent;
+    color:var(--gold)
+}
+
+.small-button {
+    min-height:32px;
+    padding:6px 9px;
+    font-size:11px
+}
+
+.table-summary {
+    font-size:14px;
+    margin:18px 0 10px
+}
+
+/* Allow horizontal scrolling when a data-rich table exceeds mobile width. */
+.table-wrap {
+    overflow:auto;
+    border:1px solid var(--line)
+}
+
+/* Preserve minimum table width and consistent readable cell styles. */
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:830px;
+    text-align:left;
+    font-size:14px
+}
+
+th {
+    background:var(--charcoal);
+    color:white;
+    padding:14px;
+    font-weight:500;
+    white-space:nowrap
+}
+
+td {
+    padding:14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle
+}
+
+tr:nth-child(even) {
+    background:var(--header)
+}
+
+tr:last-child td {
+    border-bottom:0
+}
+
+/* Primary ticket reference displayed above the summary. */
+.ticket-id {
+    display:block;
+    font-weight:600;
+    font-size:13px
+}
+
+.summary {
+    display:block;
+    margin-top:3px;
+    min-width:175px
+}
+
+/* Inline coloured status indicator and textual label. */
+.status {
+    display:inline-flex;
+    align-items:center;
+    gap:7px
+}
+
+.nowrap {
+    white-space:nowrap
+}
+
+/* Flex layout for the detail and email action links. */
+.actions {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    white-space:nowrap
+}
+
+.empty {
+    text-align:center;
+    padding:35px;
+    color:var(--muted)
+}
+
+/* Centre the server-generated Previous and Next navigation links. */
+.pagination {
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin-top:20px
+}
+
+/* Two-column metadata list on desktop. */
+.facts {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin:0 0 22px
+}
+
+.facts dt {
+    font-size:13px;
+    color:var(--muted)
+}
+
+.facts dd {
+    margin:4px 0 0;
+    font-weight:600
+}
+
+/* Linked delivery issue status rows. */
+.linked {
+    display:flex;
+    justify-content:space-between;
+    padding:15px 0;
+    border-bottom:1px solid var(--line)
+}
+
+.linked strong {
+    color:var(--gold)
+}
+
+/* Keep line breaks in escaped work notes and comment bodies; wrap long text. */
+.preline {
+    white-space:pre-wrap;
+    overflow-wrap:anywhere
+}
+
+/* Separate public comments visually for easy reading. */
+.comments article {
+    padding:16px 0;
+    border-bottom:1px solid var(--line)
+}
+
+.comments article:last-child {
+    border:0
+}
+
+.comments small {
+    display:block;
+    color:var(--muted);
+    margin:3px 0 8px
+}
+
+/* Follow-up call-to-action panel. */
+.contact {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    background:var(--filter);
+    padding:24px;
+    margin:0 0 12px
+}
+
+.contact h3 {
+    margin-bottom:5px
+}
+
+/* Shared footer and flexible small-screen content layout. */
+footer {
+    background:var(--black);
+    color:#CFCFCF;
+    padding:24px 0;
+    border-top:3px solid var(--gold)
+}
+
+footer .shell {
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap
+}
+
+/* Tablet/narrow desktop: reduce filter columns and stack table action links. */
+@media(max-width:1100px) {
+    /* Search controls in a six-column layout; CSS breakpoints make it responsive. */
+    .filters {
+        grid-template-columns:repeat(3,1fr)
+    }
+
+    /* Four equal tiles on wide screens; responsive breakpoints reduce columns. */
+    .kpis {
+        gap:12px
+    }
+
+    /* Flex layout for the detail and email action links. */
+    .actions {
+        flex-direction:column;
+        align-items:flex-start
+    }
+
+}
+
+/* Mobile/tablet: gutters, navigation, charts and detail panels switch to simpler layouts. */
+@media(max-width:760px) {
+    /* Centre content, cap width for wide monitors and keep viewport gutters. */
+    .shell {
+        width:calc(100% - 32px)
+    }
+
+    .header-layout {
+        align-items:flex-start;
+        flex-direction:column;
+        gap:12px
+    }
+
+    nav {
+        gap:16px
+    }
+
+    h1 {
+        font-size:32px
+    }
+
+    h2 {
+        font-size:25px
+    }
+
+    /* Two equal panels on desktop, collapsed on small viewports. */
+    .chart-grid,.detail-grid {
+        grid-template-columns:1fr
+    }
+
+    .kpis,.filters {
+        grid-template-columns:1fr 1fr
+    }
+
+    /* Clickable metric tile, with readable white text and consistent sizing. */
+    .kpi {
+        padding:18px;
+        min-height:105px
+    }
+
+    .filter-actions {
+        flex-wrap:wrap
+    }
+
+    /* Follow-up call-to-action panel. */
+    .contact {
+        align-items:flex-start;
+        flex-direction:column
+    }
+
+}
+
+/* Small phone: stack donut and legend, filter controls and metadata into one column. */
+@media(max-width:440px) {
+    /* Lay out donut chart and corresponding visible legend side by side. */
+    .status-chart {
+        flex-direction:column;
+        align-items:stretch
+    }
+
+    /* CSS-only status distribution; the actual background gradient is provided by the Jinja template. */
+    .donut {
+        margin:auto
+    }
+
+    /* Search controls in a six-column layout; CSS breakpoints make it responsive. */
+    .filters {
+        grid-template-columns:1fr
+    }
+
+    /* Shared white panel component with border and spacing. */
+    .panel {
+        padding:18px
+    }
+
+    .kpi strong {
+        font-size:32px
+    }
+
+    /* Two-column metadata list on desktop. */
+    .facts {
+        grid-template-columns:1fr
+    }
+
+}
+

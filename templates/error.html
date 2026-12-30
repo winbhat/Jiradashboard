@@ -1,0 +1,4 @@
+{# SHARED ERROR PAGE: app.py supplies a safe headline and message, plus the appropriate HTTP response code. #}
+{% extends "base.html" %}
+{# Reuse the common layout. Jinja auto-escapes the message and offers a path back to the register. #}
+{% block content %}<main class="shell main"><h1>{{ headline }}</h1><p>{{ message }}</p><a class="button" href="{{ url_for('dashboard') }}">Return to dashboard</a></main>{% endblock %}

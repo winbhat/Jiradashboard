@@ -1,0 +1,101 @@
+{# DASHBOARD TEMPLATE: Inherit common header/footer and receive the page context from dashboard() in app.py.
+   Variables originate in app.py and dashboard_service.py; display only, do not calculate business logic here. #}
+{% extends "base.html" %}
+{% block title %}Request dashboard{% endblock %}
+{% block content %}
+{# The page heading changes according to the selected navigation view (all/mine/project/bau). #}
+<section class="hero"><div class="shell">
+  <p class="breadcrumb">Internal services / Request management</p>
+  <h1>{% if view == 'mine' %}My requests{% elif view == 'project' %}Project requests{% elif view == 'bau' %}BAU requests{% else %}Business request dashboard{% endif %}</h1>
+  <p>Monitor outstanding requests and delivery progress.</p>
+</div></section>
+<main class="shell main">
+  {# Refresh link reloads the same query parameters. The displayed UTC time is supplied after data loading. #}
+  <div class="heading-row"><h2>Outstanding requests</h2><span class="muted small">Refreshed {{ refreshed }} · <a href="{{ request.full_path }}">Refresh</a></span></div>
+  {# Each tile uses a metric returned by aggregate(). Clicking a tile changes the type/status filter
+     while retaining the view; the link resets the other filters (a fresh drill-down). #}
+  <div class="kpis">
+    {# Tuple fields are (display label, count, colour class, optional URL query parameters). #}
+    {% for label,value,cls,param in [('Total outstanding',metrics.total,'gold',{}),('Project linked',metrics.project,'purple',{'request_type':'Project linked'}),('BAU requests',metrics.bau,'grey',{'request_type':'BAU'}),('Awaiting requestor',metrics.awaiting,'charcoal',{'status':'Awaiting Requestor'})] %}
+    <a class="kpi {{ cls }}" href="{{ url_for('dashboard',view=view,**param) }}"><span>{{ label }}</span><strong>{{ value }}</strong></a>
+    {% endfor %}
+  </div>
+  {# The two chart panels are ordinary HTML/CSS, not external chart libraries or JavaScript. #}
+  <div class="chart-grid">
+    <section class="panel">
+      <h3>Requests by status</h3>
+      <div class="status-chart">
+        {# dashboard_service builds validated percentage/colour stops for a CSS conic-gradient.
+           For no rows, use a neutral grey ring. The accessible legend also contains counts. #}
+        <div class="donut" role="img" aria-label="{{ metrics.total }} outstanding requests; breakdown in accompanying legend" style="background: {% if metrics.donut %}conic-gradient({{ metrics.donut }}){% else %}#F1F1F1{% endif %}">
+          {# Overlay a white circular centre to turn the pie-shaped gradient into a doughnut. #}
+          <div class="donut-inner"><strong>{{ metrics.total }}</strong><small>Outstanding</small></div>
+        </div>
+        <div class="legend">
+          {# Make each status legend row a filter link. Keep other filters and toggle the clicked status. #}
+          {% for s in metrics.statuses %}
+          <a class="legend-row" href="{{ url_for('dashboard',view=view,department=filters.department,request_type=filters.request_type,query=filters.query,status='' if filters.status==s.name else s.name) }}"><span class="swatch" style="background:{{ s.color }}"></span><span>{{ s.name }}</span><strong>{{ s.count }}</strong></a>
+          {% else %}<p class="muted">No matching requests.</p>{% endfor %}
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <h3>Requests by department</h3>
+      {# Each row is a horizontal stacked bar. Widths are relative to the busiest department,
+         so a shorter bar genuinely represents a smaller total request count. #}
+      <div class="dept-chart">
+        {% for d in metrics.departments %}
+        {# Toggle the clicked department while retaining the other filters and current navigation view. #}
+        <a class="dept-row" href="{{ url_for('dashboard',view=view,status=filters.status,request_type=filters.request_type,query=filters.query,department='' if filters.department==d.name else d.name) }}">
+          <span>{{ d.name }}</span><span class="track" role="img" aria-label="{{ d.project }} project, {{ d.bau }} BAU"><i class="gold" style="width:{{ d.project_pct }}%"></i><i class="grey" style="width:{{ d.bau_pct }}%"></i></span><strong>{{ d.total }}</strong>
+        </a>
+        {% else %}<p class="muted">No matching requests.</p>{% endfor %}
+      </div>
+      {# Static colour key for the two normalized request types. #}
+      <div class="chart-key"><span><i class="swatch gold"></i> Project linked</span><span><i class="swatch grey"></i> BAU</span></div>
+    </section>
+  </div>
+  <h2>Browse requests</h2>
+  {# GET form: browser encodes the controls as query parameters; app.py reads them via request.args.
+     No data is submitted back to Jira. The form causes a new dashboard request. #}
+  <form class="filters" method="get" action="{{ url_for('dashboard') }}">
+    {# Preserve the current navigation tab when submitting the search form. #}
+    <input type="hidden" name="view" value="{{ view }}">
+    {# Retain the keyword from the filter state after rendering the new page. #}
+    <label class="search">Search<input name="query" placeholder="Jira reference or keyword" value="{{ filters.query }}"></label>
+    {# Generate each select and its available values from the current view; mark the current value selected. #}
+    {% for k,label in [('department','Department'),('request_type','Request type'),('status','Status')] %}
+    <label>{{ label }}<select name="{{ k }}"><option value="">All</option>{% for v in options[k] %}<option {% if filters[k]==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    {% endfor %}
+    {# The option values correspond to the explicit sorting allowlist in app.py. #}
+    <label>Sort by<select name="sort">
+      {% for val,label in [('newest','Newest'),('oldest','Oldest'),('age','Days outstanding'),('department','Department'),('status','Status')] %}
+      <option value="{{ val }}" {% if sort==val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    {# Clear navigates to the current view without filters or page parameters. #}
+    <div class="filter-actions"><button class="button" type="submit">Search</button><a class="button outline" href="{{ url_for('dashboard',view=view) }}">Clear</a></div>
+  </form>
+  {# These totals refer to all filtered matches, including rows on other table pages. #}
+  <div class="heading-row table-summary"><p>{{ metrics.total }} outstanding requests</p><p class="muted">{{ metrics.over30 }} open over 30 days</p></div>
+  {# The wrapper scrolls horizontally at small widths rather than shrinking columns into unreadability. #}
+  <div class="table-wrap">
+    <table><thead><tr><th>Jira ID / Request</th><th>Department</th><th>Type</th><th>Status</th><th>Age</th><th>Actions</th></tr></thead>
+      {# rows is already sliced by app.py; do not loop through the full Jira dataset again. #}
+      <tbody>{% for t in rows %}<tr>
+        {# url_for builds the named detail route using the issue key; Jinja escapes displayed text. #}
+        <td><a class="ticket-id" href="{{ url_for('detail',key=t.key) }}">{{ t.key }}</a><span class="summary">{{ t.summary }}</span></td>
+        <td>{{ t.department }}</td><td>{{ t.request_type }}</td>
+        {# Use the shared status colour mapping; fall back to a neutral status colour for unfamiliar labels. #}
+        <td><span class="status"><i class="swatch" style="background:{{ status_colors.get(t.status,'#7A7A7A') }}"></i>{{ t.status }}</span></td>
+        <td class="nowrap">{{ t.age }}d</td>
+        {# mailto(t) is a supplied Python callback. Its encoded URI opens an email compose window, not a send operation. #}
+        <td class="actions"><a href="{{ url_for('detail',key=t.key) }}">View details</a><a class="button small-button" href="{{ mailto(t) }}">✉ Follow up</a></td>
+      {# Jinja for-else shows the empty-state row when there are no matching records. #}
+      </tr>{% else %}<tr><td colspan="6" class="empty">No requests match your filters.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {# Previous and Next URLs are generated by Flask, preserving filters and sort.
+     Hide the controls for a single page and omit invalid navigation links. #}
+  {% if pages > 1 %}<div class="pagination">{% if page>1 %}<a href="{{ previous }}">Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }}</span>{% if page<pages %}<a href="{{ following }}">Next</a>{% endif %}</div>{% endif %}
+</main>
+{% endblock %}

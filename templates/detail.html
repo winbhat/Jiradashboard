@@ -1,0 +1,49 @@
+{# DETAIL TEMPLATE: Render a single ticket returned from the detail route, not from arbitrary URL data.
+   JiraService has already applied configured link/comment visibility rules. #}
+{% extends "base.html" %}
+{% block title %}{{ ticket.key }} · Request details{% endblock %}
+{% block content %}
+{# Display the selected ticket title, key, department and normalized request type. #}
+<section class="hero"><div class="shell">
+  <p class="breadcrumb"><a href="{{ url_for('dashboard') }}">Request management</a> / {{ ticket.key }}</p>
+  <h1>{{ ticket.summary }}</h1><p>{{ ticket.key }} · {{ ticket.department }} · {{ ticket.request_type }}</p>
+</div></section>
+<main class="shell main">
+  {# Return to the default dashboard or initiate the pre-filled email link. No email is sent here. #}
+  <div class="heading-row"><a href="{{ url_for('dashboard') }}">← Back to dashboard</a><a class="button" href="{{ mailto }}">✉ Follow up in Outlook</a></div>
+  {# Two panels use responsive CSS. The left contains request metadata, the right delivery status. #}
+  <div class="detail-grid">
+    <section class="panel">
+      <h2>Request details</h2>
+      {# Semantic HTML description list for label-value metadata. Date values use the registered date filter. #}
+      <dl class="facts">
+      {% for label,val in [('Current status',ticket.status),('Department',ticket.department),('Request type',ticket.request_type),('Requested by',ticket.reporter),('Assigned to',ticket.assignee),('Days outstanding',ticket.age),('Created',ticket.created|date),('Last updated',ticket.updated|date)] %}
+        <div><dt>{{ label }}</dt><dd>{{ val }}</dd></div>
+      {% endfor %}</dl>
+      {# Only live records have a genuine Jira URL; do not generate external links for fictional keys. #}
+      {% if ticket.url %}<a href="{{ ticket.url }}" rel="noreferrer">Open in Jira ↗</a>{% endif %}
+    </section>
+    <section class="panel">
+      <h2>Linked delivery tickets</h2>
+      {# Show the permitted linked issue key/status pairs returned by the service; no hidden links are inferred. #}
+      {% for link in ticket.links %}<div class="linked"><strong>{{ link.key }}</strong><span>{{ link.status }}</span></div>{% else %}<p class="muted">No visible configured delivery links.</p>{% endfor %}
+    </section>
+  </div>
+  <section class="panel">
+    {# Only explicitly approved public_notes content is displayed. The template does not fetch raw Jira descriptions. #}
+    <h2>Work notes</h2>
+    {# Text is auto-escaped by Jinja, and CSS preserves line breaks. #}
+    {% if ticket.public_notes %}<p class="preline">{{ ticket.public_notes }}</p>{% else %}<p class="muted">No approved requestor-visible work notes available.</p>{% endif %}
+  </section>
+  {# The service returns public JSM comments only when enabled. Demo rows have synthetic comments. #}
+  <section class="panel comments">
+    <h2>Public comments</h2>
+    {# Each comment shows the author, formatted date and escaped plain-text body. #}
+    {% for comment in ticket.comments %}<article><strong>{{ comment.author }}</strong><small>{{ comment.date|date }}</small><p class="preline">{{ comment.body }}</p></article>{% else %}<p class="muted">No public comments available.</p>{% endfor %}
+  </section>
+  {# A second follow-up shortcut after the detailed notes; same compose URI as the top button. #}
+  <section class="contact"><div><h3>Need more information?</h3><p>Open a pre-filled message, add your question and send it from your email account.</p></div><a class="button" href="{{ mailto }}">✉ Follow up</a></section>
+  {# Explain mailto behaviour and disclose the intentionally non-real demo recipient. #}
+  <p class="muted small">The button opens your default email client. No message is sent by this portal. {% if mode == 'demo' %}The demo email address is a placeholder.{% endif %}</p>
+</main>
+{% endblock %}
